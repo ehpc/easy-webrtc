@@ -1,0 +1,29 @@
+name: WebSocket validation
+on:
+  pull_request:
+  push:
+    branches: [master]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      COREPACK_ENABLE_AUTO_PIN: '0'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+      - run: corepack enable && corepack prepare yarn@1.22.22 --activate
+      - run: yarn install --frozen-lockfile --ignore-scripts --non-interactive
+      - name: Exercise signaling handshake
+        run: |
+          SIGNAL_PORT=3010 node signaling-server/index.js > /tmp/signaling-smoke.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          sleep 2
+          node --input-type=module -e 'import WebSocket from "ws"; const timeout = setTimeout(() => process.exit(1), 5000); const socket = new WebSocket("ws://127.0.0.1:3010"); socket.on("error", () => process.exit(1)); socket.on("open", () => socket.send(JSON.stringify({type: "ID"}))); socket.on("message", data => { const result = JSON.parse(data.toString()); if (result.type !== "ID" || !result.payload.id) process.exit(1); clearTimeout(timeout); socket.close(); });'
