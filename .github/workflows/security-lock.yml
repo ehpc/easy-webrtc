@@ -30,9 +30,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '16'
-      - name: Build and exercise dev server transport
+      - name: Build and exercise dev server WebSocket transport
         run: |
-          ./node_modules/.bin/webpack-dev-server --config webpack.config.cjs --host 127.0.0.1 --port 8080 > /tmp/devserver-smoke.log 2>&1 &
+          node -e 'const webpack = require("webpack"); const Server = require("webpack-dev-server"); const config = require("./webpack.config.cjs"); new Server(webpack(config), {...config.devServer, transportMode: "ws"}).listen(8080, "127.0.0.1");' > /tmp/devserver-smoke.log 2>&1 &
           pid=$!
           trap 'kill "$pid" 2>/dev/null || true' EXIT
           ready=0
@@ -41,4 +41,4 @@ jobs:
             sleep 2
           done
           if [ "$ready" != 1 ]; then cat /tmp/devserver-smoke.log; exit 1; fi
-          node --input-type=module -e 'import WebSocket from "ws"; const timeout = setTimeout(() => process.exit(1), 5000); const socket = new WebSocket("ws://127.0.0.1:8080/sockjs-node/123/abc/websocket"); socket.on("error", () => process.exit(1)); socket.on("message", data => { if (data.toString() !== "o") process.exit(1); clearTimeout(timeout); socket.close(); });'
+          node --input-type=module -e 'import WebSocket from "ws"; const timeout = setTimeout(() => process.exit(1), 5000); const socket = new WebSocket("ws://127.0.0.1:8080/sockjs-node"); socket.on("error", error => { console.error(error); process.exit(1); }); socket.on("message", data => { const message = JSON.parse(data.toString()); if (typeof message.type !== "string") process.exit(1); clearTimeout(timeout); socket.close(); });'
