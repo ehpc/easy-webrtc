@@ -43,7 +43,7 @@
   "dependencies": {
     "@babel/node": "^7.8.7",
     "babel-eslint": "^10.1.0",
-    "ws": "^7.3.0"
+    "ws": "^7.5.14"
   },
   "optionalDependencies": {
     "bufferutil": "^4.0.1",
