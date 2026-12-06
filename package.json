@@ -89,6 +89,15 @@
     "**/eslint/strip-ansi/ansi-regex": "^4.1.1",
     "**/table/string-width/strip-ansi/ansi-regex": "^4.1.1",
     "**/inquirer/strip-ansi/ansi-regex": "^5.0.1",
-    "**/inquirer/string-width/strip-ansi/ansi-regex": "^5.0.1"
+    "**/inquirer/string-width/strip-ansi/ansi-regex": "^5.0.1",
+    "**/eslint-plugin-jsx-a11y/@babel/runtime": "^7.26.10",
+    "**/xregexp/@babel/runtime-corejs3": "^7.26.10",
+    "**/@babel/core/debug": "^4.4.3",
+    "**/eslint/debug": "^4.4.3",
+    "**/spdy/debug": "^4.4.3",
+    "**/spdy-transport/debug": "^4.4.3",
+    "**/eslint/glob-parent": "^5.1.2",
+    "**/normalize-package-data/hosted-git-info": "^2.8.9",
+    "**/optionator/word-wrap": "^1.2.5"
   }
 }

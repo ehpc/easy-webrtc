@@ -16,6 +16,17 @@ try {
   assert.equal(editorRequire('tmp/package.json').version.split('.')[1], '2');
   assert.equal(inquirerRequire('strip-ansi')('\u001b[31mRed\u001b[0m'), 'Red');
   assert.equal(inquirerRequire('string-width')('\u001b[31mRed\u001b[0m'), 3);
+  const XRegExp = require('xregexp');
+  const named = XRegExp('(?<year>[0-9]{4})-(?<month>[0-9]{2})');
+  assert.equal(XRegExp.replace('2026-12', named, '${month}/${year}'), '12/2026');
+  const {CLIEngine} = require('eslint');
+  const jsx = new CLIEngine({cwd: dir, useEslintrc: false, parserOptions: {ecmaVersion: 2018, ecmaFeatures: {jsx: true}}, plugins: ['jsx-a11y'], rules: {'jsx-a11y/alt-text': 'error'}});
+  const jsxResult = jsx.executeOnText('const image = <img src=\"x\" />;', path.join(dir, 'jsx.js'));
+  assert.equal(jsxResult.errorCount, 1);
+  assert.equal(jsxResult.results[0].messages[0].ruleId, 'jsx-a11y/alt-text');
+  const packageData = {name: 'fixture', version: '1.0.0', repository: 'github:fixture/example'};
+  require('normalize-package-data')(packageData);
+  assert.equal(packageData.repository.url, 'git+https://github.com/fixture/example.git');
   const source = path.join(dir, 'fixture.js');
   const cache = path.join(dir, 'eslint-cache');
   fs.writeFileSync(source, 'var answer = 42;\n');
