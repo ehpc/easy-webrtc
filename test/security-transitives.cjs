@@ -7,6 +7,10 @@ const http = require('http');
 const {execFileSync} = require('child_process');
 const {CLIEngine} = require('eslint');
 const httpProxy = require('http-proxy');
+const {createRequire} = require('module');
+const proxyRequire = createRequire(require.resolve('http-proxy/package.json'));
+const redirectVersion = proxyRequire('follow-redirects/package.json').version.split('.').map(Number);
+assert.ok(redirectVersion[0] === 1 && (redirectVersion[1] > 16 || (redirectVersion[1] === 16 && redirectVersion[2] >= 3)), 'http-proxy must use patched follow-redirects');
 
 async function listen(server) {
   await new Promise((resolve, reject) => server.once('error', reject).listen(0, '127.0.0.1', resolve));
