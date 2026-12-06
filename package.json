@@ -4,6 +4,9 @@
   "description": "",
   "type": "module",
   "main": "index.js",
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "signal": "node signaling-server",
     "signal-dev": "cd signaling-server && nodemon",
