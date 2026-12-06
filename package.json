@@ -50,6 +50,8 @@
     "utf-8-validate": "^5.0.2"
   },
   "resolutions": {
+    "webpack-dev-server/ws": "^8.23.0",
+    "eslint/cross-spawn": "^6.0.8",
     "**/sockjs/websocket-driver": "^0.8.3",
     "**/faye-websocket/websocket-driver": "^0.8.3",
     "**/@babel/traverse": "^7.23.2",
