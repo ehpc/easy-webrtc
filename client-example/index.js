@@ -1,7 +1,7 @@
 // import SingnalingController from '../client/signaling';
-import Peer from '../client/peer';
-import { connectToPeers } from '../client/peering';
-import SignalingChannel from '../client/signaling-channel';
+import Peer from '../client/peer.js';
+import { connectToPeers } from '../client/peering.js';
+import SignalingChannel from '../client/signaling-channel.js';
 
 async function run() {
   // try {
