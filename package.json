@@ -84,6 +84,7 @@
     "**/node-environment-flags/semver": "^5.7.3",
     "**/normalize-package-data/semver": "^5.7.3",
     "**/nodemon/semver": "^5.7.3",
-    "**/eslint/semver": "^6.3.2"
+    "**/eslint/semver": "^6.3.2",
+    "**/simple-update-notifier/semver": "^7.5.2"
   }
 }

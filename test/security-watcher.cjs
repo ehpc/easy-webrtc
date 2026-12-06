@@ -4,12 +4,19 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const {spawn} = require('child_process');
+const {createRequire} = require('module');
+const notifierRequire = createRequire(require.resolve('simple-update-notifier/package.json'));
+const semver = notifierRequire('semver');
+assert.equal(semver.gt('1.2.0', '1.1.9'), true);
+assert.equal(semver.gt('1.2.0', '1.2.0'), false);
 
 (async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'trading-watch-'));
   const fixture = path.join(dir, 'watch.js');
-  fs.writeFileSync(fixture, "console.log('fixture-start'); setInterval(() => {}, 1000);\n");
+  const stop = path.join(dir, 'stop');
+  fs.writeFileSync(fixture, `const fs = require('fs'); console.log('fixture-start'); const interval = setInterval(() => { if (fs.existsSync(${JSON.stringify(stop)})) clearInterval(interval); }, 100);\n`);
   const child = spawn(process.execPath, [require.resolve('nodemon/bin/nodemon.js'), '--quiet', '--watch', fixture, '--exec', process.execPath, fixture], {cwd: dir, stdio: ['ignore', 'pipe', 'pipe']});
+  const closed = new Promise(resolve => child.once('close', resolve));
   let output = '', errors = '', starts = 0, timer;
   try {
     await new Promise((resolve, reject) => {
@@ -31,10 +38,13 @@ const {spawn} = require('child_process');
     console.log('Actual nodemon CLI started and restarted its isolated watched program.');
   } finally {
     clearTimeout(timer);
-    if (child.exitCode === null && child.signalCode === null) {
-      const exited = new Promise(resolve => child.once('exit', resolve));
-      child.kill('SIGTERM');
-      await exited;
+    fs.writeFileSync(stop, 'stop');
+    if (child.exitCode === null && child.signalCode === null) child.kill('SIGTERM');
+    let cleanupTimer;
+    try {
+      await Promise.race([closed, new Promise((_, reject) => { cleanupTimer = setTimeout(() => reject(new Error('nodemon fixture did not shut down')), 5000); })]);
+    } finally {
+      clearTimeout(cleanupTimer);
     }
     fs.rmSync(dir, {recursive: true, force: true});
   }
