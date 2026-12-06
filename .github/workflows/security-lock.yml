@@ -70,14 +70,14 @@ jobs:
         run: |
           node -e 'const webpack = require("webpack"); const Server = require("webpack-dev-server"); const config = require("./webpack.config.cjs"); new Server(webpack(config), config.devServer).listen(8081, "127.0.0.1");' > /tmp/sockjs-smoke.log 2>&1 &
           pid=$!
-          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          trap 'status=$?; if [ "$status" -ne 0 ]; then cat /tmp/sockjs-smoke.log; fi; kill "$pid" 2>/dev/null || true' EXIT
           ready=0
           for attempt in $(seq 1 30); do
             if curl --silent --fail --max-time 5 http://127.0.0.1:8081/main.js > /tmp/sockjs-bundle && grep -q webpack /tmp/sockjs-bundle; then ready=1; break; fi
             sleep 2
           done
           if [ "$ready" != 1 ]; then cat /tmp/sockjs-smoke.log; exit 1; fi
-          node --input-type=module -e 'import WebSocket from "ws"; const timeout = setTimeout(() => process.exit(1), 5000); const socket = new WebSocket("ws://127.0.0.1:8081/sockjs-node/123/fixture/websocket"); let opened = false; socket.on("error", error => { console.error(error); process.exit(1); }); socket.on("message", data => { const frame = data.toString(); if (!opened) { if (frame !== "o") process.exit(1); opened = true; return; } if (!frame.startsWith("a")) process.exit(1); const messages = JSON.parse(frame.slice(1)).map(JSON.parse); if (!messages.some(message => typeof message.type === "string")) process.exit(1); clearTimeout(timeout); socket.close(); });'
+          node --input-type=module -e 'import WebSocket from "ws"; const timeout = setTimeout(() => { console.error("SockJS response timeout"); process.exit(1); }, 5000); const socket = new WebSocket("ws://127.0.0.1:8081/sockjs-node/123/fixture/websocket"); let opened = false; socket.on("error", error => { console.error(error); process.exit(1); }); socket.on("message", data => { const frame = data.toString(); if (!opened) { if (frame !== "o") { console.error("Unexpected opening frame:", frame); process.exit(1); } opened = true; return; } if (!frame.startsWith("a")) { console.error("Unexpected data frame:", frame); process.exit(1); } const messages = JSON.parse(frame.slice(1)).map(JSON.parse); if (!messages.some(message => typeof message.type === "string")) { console.error("Unexpected messages:", messages); process.exit(1); } clearTimeout(timeout); socket.close(); });'
   compare-advisories:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
