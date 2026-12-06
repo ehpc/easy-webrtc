@@ -1,4 +1,5 @@
 // import SingnalingController from '../client/signaling';
+import 'regenerator-runtime/runtime.js';
 import Peer from '../client/peer.js';
 import { connectToPeers } from '../client/peering.js';
 import SignalingChannel from '../client/signaling-channel.js';
