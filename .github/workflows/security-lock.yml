@@ -78,3 +78,46 @@ jobs:
           done
           if [ "$ready" != 1 ]; then cat /tmp/sockjs-smoke.log; exit 1; fi
           node --input-type=module -e 'import WebSocket from "ws"; const timeout = setTimeout(() => process.exit(1), 5000); const socket = new WebSocket("ws://127.0.0.1:8081/sockjs-node/123/fixture/websocket"); let opened = false; socket.on("error", error => { console.error(error); process.exit(1); }); socket.on("message", data => { const frame = data.toString(); if (!opened) { if (frame !== "o") process.exit(1); opened = true; return; } if (!frame.startsWith("a")) process.exit(1); const messages = JSON.parse(frame.slice(1)).map(JSON.parse); if (!messages.some(message => typeof message.type === "string")) process.exit(1); clearTimeout(timeout); socket.close(); });'
+  compare-advisories:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      COREPACK_ENABLE_AUTO_PIN: '0'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: proposed
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: baseline
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: corepack enable && corepack prepare yarn@1.22.22 --activate
+      - name: Compare all severity advisory IDs
+        run: |
+          (cd baseline && yarn audit --json > "$RUNNER_TEMP/baseline.jsonl") || true
+          (cd proposed && yarn audit --json > "$RUNNER_TEMP/proposed.jsonl") || true
+          node - "$RUNNER_TEMP/baseline.jsonl" "$RUNNER_TEMP/proposed.jsonl" <<'NODE'
+          const fs = require('fs');
+          function findings(file) {
+            const events = fs.readFileSync(file, 'utf8').trim().split('\n').map(line => JSON.parse(line));
+            const errors = events.filter(event => event.type === 'error');
+            if (errors.length || !events.some(event => event.type === 'auditSummary')) throw new Error(`Audit unavailable: ${JSON.stringify(errors)}`);
+            return new Set(events.filter(event => event.type === 'auditAdvisory').map(event => {
+              const advisory = event.data.advisory;
+              const id = advisory.github_advisory_id || advisory.url;
+              if (!advisory.module_name || !id) throw new Error('Audit advisory missing package or ID');
+              return `${advisory.module_name}:${id}`;
+            }));
+          }
+          const before = findings(process.argv[2]);
+          const after = findings(process.argv[3]);
+          const added = [...after].filter(id => !before.has(id));
+          console.log('Baseline advisory/package pairs:', before.size, 'proposed:', after.size, 'new:', added);
+          if (added.length) process.exitCode = 1;
+          NODE
