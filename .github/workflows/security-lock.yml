@@ -148,5 +148,6 @@ jobs:
           const after = findings(process.argv[3]);
           const added = [...after].filter(id => !before.has(id));
           console.log('Baseline advisory/package pairs:', before.size, 'proposed:', after.size, 'new:', added);
+          console.log('Remaining advisory/package pairs:', [...after].sort());
           if (added.length) process.exitCode = 1;
           NODE
