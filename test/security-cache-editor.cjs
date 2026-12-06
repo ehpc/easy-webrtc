@@ -18,19 +18,19 @@ try {
   assert.equal(inquirerRequire('string-width')('\u001b[31mRed\u001b[0m'), 3);
   const source = path.join(dir, 'fixture.js');
   const cache = path.join(dir, 'eslint-cache');
-  fs.writeFileSync(source, 'const answer = 42;\n');
+  fs.writeFileSync(source, 'var answer = 42;\n');
   const lint = () => spawnSync(process.execPath, [eslint, '--no-eslintrc', '--env', 'node', '--rule', 'no-undef:error', '--cache', '--cache-location', cache, source], {encoding: 'utf8'});
   let result = lint();
-  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
   result = lint();
-  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
   fs.writeFileSync(source, 'missingFixtureName = 42;\n');
   result = lint();
-  assert.equal(result.status, 1, result.stderr);
+  assert.equal(result.status, 1, result.stdout + result.stderr);
   assert.match(result.stdout, /no-undef/);
-  fs.writeFileSync(source, 'const answer = 43;\n');
+  fs.writeFileSync(source, 'var answer = 43;\n');
   result = lint();
-  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
 
   const editorScript = path.join(dir, 'edit.cjs');
   fs.writeFileSync(editorScript, "require('fs').writeFileSync(process.argv[2], 'edited fixture');\n");
