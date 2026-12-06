@@ -22,6 +22,10 @@ jobs:
       - run: yarn install --frozen-lockfile --ignore-scripts --non-interactive
       - name: Exercise actual YAML lint, mkdirp and proxy redirect consumers
         run: node test/security-transitives.cjs
+      - name: Exercise actual lint cache, editor and watcher consumers
+        run: |
+          node test/security-cache-editor.cjs
+          node test/security-watcher.cjs
       - name: Exercise proxy and process consumers
         run: |
           node <<'NODE'
