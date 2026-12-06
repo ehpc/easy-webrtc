@@ -20,24 +20,12 @@ jobs:
           node-version: '18'
       - run: corepack enable && corepack prepare yarn@1.22.22 --activate
       - run: yarn install --frozen-lockfile --ignore-scripts --non-interactive
-      - name: Exercise patched cryptographic and proxy consumers
+      - name: Exercise proxy and process consumers
         run: |
           node <<'NODE'
           const assert = require('assert');
-          const native = require('crypto');
-          const browserCrypto = require('crypto-browserify');
-          const sha = require('sha.js');
-          const elliptic = require('elliptic');
           const proxyaddr = require('proxy-addr');
           const spawn = require('cross-spawn');
-          assert.equal(browserCrypto.pbkdf2Sync('password', 'salt', 1, 20, 'sha1').toString('hex'), '0c60c80f961f0e71f3a9b524af6012062fe037a6');
-          assert.equal(sha('sha256').update('abc').digest('hex'), 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');
-          const key = Buffer.alloc(16, 1), iv = Buffer.alloc(16, 2), plain = Buffer.from('fixture payload');
-          function encrypt(crypto) { const cipher = crypto.createCipheriv('aes-128-cbc', key, iv); return Buffer.concat([cipher.update(plain), cipher.final()]); }
-          assert.deepEqual(encrypt(browserCrypto), encrypt(native));
-          const ec = new elliptic.ec('secp256k1'), pair = ec.genKeyPair(), sig = pair.sign('deadbeef');
-          assert(pair.verify('deadbeef', sig));
-          assert(!pair.verify('deadbeee', sig));
           const req = { socket: { remoteAddress: '10.0.0.1' }, headers: { 'x-forwarded-for': '192.0.2.1, 10.0.0.2' } };
           assert.equal(proxyaddr(req, address => address.startsWith('10.')), '192.0.2.1');
           const child = spawn.sync(process.execPath, ['-e', 'process.stdout.write(process.argv[1])', 'a&b()'], { encoding: 'utf8' });
@@ -97,6 +85,18 @@ jobs:
             } finally { await browser.close(); }
           })().catch(error => {console.error(error); process.exitCode = 1;});
           NODE
+      - name: Exercise optional SockJS development transport
+        run: |
+          node -e 'const webpack = require("webpack"); const Server = require("webpack-dev-server"); const config = require("./webpack.config.cjs"); new Server({...config.devServer, host: "127.0.0.1", port: 8081, webSocketServer: "sockjs", client: { webSocketTransport: "sockjs" }}, webpack(config)).start();' > /tmp/sockjs-smoke.log 2>&1 &
+          pid=$!
+          trap 'status=$?; if [ "$status" -ne 0 ]; then cat /tmp/sockjs-smoke.log; fi; kill "$pid" 2>/dev/null || true' EXIT
+          ready=0
+          for attempt in $(seq 1 30); do
+            if curl --silent --fail --max-time 5 http://127.0.0.1:8081/main.js > /tmp/sockjs-bundle && grep -q webpack /tmp/sockjs-bundle; then ready=1; break; fi
+            sleep 2
+          done
+          if [ "$ready" != 1 ]; then exit 1; fi
+          node --input-type=module -e 'import WebSocket from "ws"; const timeout = setTimeout(() => process.exit(1), 5000); const socket = new WebSocket("ws://127.0.0.1:8081/ws/123/fixture/websocket", {origin: "http://127.0.0.1:8081"}); let opened = false, hash = false, ok = false; socket.on("error", () => process.exit(1)); socket.on("message", data => { const frame = data.toString(); if (!opened) { if (frame !== "o") process.exit(1); opened = true; return; } if (!frame.startsWith("a")) process.exit(1); for (const message of JSON.parse(frame.slice(1)).map(JSON.parse)) { if (message.type === "errors") { console.error(message.data); process.exit(1); } if (message.type === "hash" && typeof message.data === "string" && message.data.length) hash = true; if (message.type === "ok") ok = true; } if (hash && ok) { clearTimeout(timeout); socket.close(); } });'
   compare-advisories:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest

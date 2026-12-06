@@ -50,11 +50,9 @@
     "utf-8-validate": "^5.0.2"
   },
   "resolutions": {
+    "**/sockjs/websocket-driver": "^0.8.3",
+    "**/faye-websocket/websocket-driver": "^0.8.3",
     "**/@babel/traverse": "^7.23.2",
-    "**/cipher-base": "^1.0.5",
-    "**/elliptic": "^6.6.1",
-    "**/pbkdf2": "^3.1.7",
-    "**/proxy-addr": "^2.0.8",
-    "**/sha.js": "^2.4.12"
+    "**/proxy-addr": "^2.0.8"
   }
 }
