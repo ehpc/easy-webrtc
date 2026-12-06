@@ -85,6 +85,10 @@
     "**/normalize-package-data/semver": "^5.7.3",
     "**/nodemon/semver": "^5.7.3",
     "**/eslint/semver": "^6.3.2",
-    "**/simple-update-notifier/semver": "^7.5.2"
+    "**/simple-update-notifier/semver": "^7.5.2",
+    "**/eslint/strip-ansi/ansi-regex": "^4.1.1",
+    "**/table/string-width/strip-ansi/ansi-regex": "^4.1.1",
+    "**/inquirer/strip-ansi/ansi-regex": "^5.0.1",
+    "**/inquirer/string-width/strip-ansi/ansi-regex": "^5.0.1"
   }
 }

@@ -10,9 +10,12 @@ const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'easy-cache-editor-'));
 const eslint = require.resolve('eslint/bin/eslint.js');
 const editorRequire = createRequire(require.resolve('external-editor/package.json'));
 const cacheRequire = createRequire(require.resolve('file-entry-cache/package.json'));
+const inquirerRequire = createRequire(require.resolve('inquirer/package.json'));
 try {
   assert.equal(cacheRequire('flat-cache/package.json').version.split('.')[0], '4');
   assert.equal(editorRequire('tmp/package.json').version.split('.')[1], '2');
+  assert.equal(inquirerRequire('strip-ansi')('\u001b[31mRed\u001b[0m'), 'Red');
+  assert.equal(inquirerRequire('string-width')('\u001b[31mRed\u001b[0m'), 3);
   const source = path.join(dir, 'fixture.js');
   const cache = path.join(dir, 'eslint-cache');
   fs.writeFileSync(source, 'const answer = 42;\n');
