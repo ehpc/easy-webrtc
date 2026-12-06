@@ -22,7 +22,7 @@ jobs:
           node-version: '20'
       - run: corepack enable && corepack prepare yarn@1.22.22 --activate
       - name: Resolve compatible ranges without scripts
-        run: yarn upgrade follow-redirects js-yaml lodash minimist semver minimatch brace-expansion ansi-regex ajv braces browserslist compression ini json5 path-parse picomatch qs terser --ignore-scripts --non-interactive
+        run: yarn install --ignore-scripts --non-interactive
       - uses: actions/upload-artifact@v4
         with:
           name: resolved-lock
