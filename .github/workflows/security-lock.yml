@@ -20,6 +20,8 @@ jobs:
           node-version: '20.0.0'
       - run: corepack enable && corepack prepare yarn@1.22.22 --activate
       - run: yarn install --frozen-lockfile --ignore-scripts --non-interactive
+      - name: Exercise actual YAML lint, mkdirp and proxy redirect consumers
+        run: node test/security-transitives.cjs
       - name: Exercise proxy and process consumers
         run: |
           node <<'NODE'
