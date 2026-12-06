@@ -52,7 +52,7 @@ jobs:
             sleep 2
           done
           if [ "$ready" != 1 ]; then exit 1; fi
-          node --input-type=module -e 'import WebSocket from "ws"; const timeout = setTimeout(() => process.exit(1), 5000); const socket = new WebSocket("ws://127.0.0.1:8080/ws"); let hash = false, ok = false; socket.on("error", () => process.exit(1)); socket.on("message", data => { const m = JSON.parse(data.toString()); if (m.type === "errors") { console.error(m.data); process.exit(1); } if (m.type === "hash" && typeof m.data === "string" && m.data.length) hash = true; if (m.type === "ok") ok = true; if (hash && ok) { clearTimeout(timeout); socket.close(); } });'
+          node --input-type=module -e 'import WebSocket from "ws"; const timeout = setTimeout(() => { console.error("Devserver transport timed out"); process.exit(1); }, 5000); const socket = new WebSocket("ws://127.0.0.1:8080/ws", {origin: "http://127.0.0.1:8080"}); let hash = false, ok = false; socket.on("error", error => { console.error(error); process.exit(1); }); socket.on("close", () => { if (!hash || !ok) { console.error("Devserver transport closed before compilation success"); process.exit(1); } }); socket.on("message", data => { const m = JSON.parse(data.toString()); if (m.type === "error" || m.type === "errors") { console.error(m.data); process.exit(1); } if (m.type === "hash" && typeof m.data === "string" && m.data.length) hash = true; if (m.type === "ok") ok = true; if (hash && ok) { clearTimeout(timeout); socket.close(); } });'
           npm install --prefix "$RUNNER_TEMP/browser" --no-save --ignore-scripts --no-audit --no-fund playwright-core@1.64.1
           NODE_PATH="$RUNNER_TEMP/browser/node_modules" node <<'NODE'
           const assert = require('assert/strict');
