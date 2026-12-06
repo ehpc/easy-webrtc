@@ -1,4 +1,5 @@
 /* eslint-disable import/no-extraneous-dependencies */
+const path = require('path');
 const HtmlWebpackPlugin = require('html-webpack-plugin');
 
 module.exports = {
@@ -6,7 +7,7 @@ module.exports = {
   entry: './client-example/index.js',
   devtool: 'inline-source-map',
   devServer: {
-    contentBase: './client-example',
+    static: { directory: path.resolve(__dirname, 'client-example') },
   },
   module: {
     rules: [

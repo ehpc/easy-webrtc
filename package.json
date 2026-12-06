@@ -4,6 +4,9 @@
   "description": "",
   "type": "module",
   "main": "index.js",
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "signal": "node signaling-server",
     "signal-dev": "cd signaling-server && nodemon",
@@ -23,26 +26,27 @@
   },
   "homepage": "https://github.com/ehpc/easy-webrtc#readme",
   "devDependencies": {
-    "@babel/core": "^7.9.6",
+    "@babel/core": "^7.29.6",
     "@babel/plugin-proposal-class-properties": "^7.8.3",
     "@babel/plugin-proposal-private-methods": "^7.8.3",
-    "@babel/preset-env": "^7.9.6",
-    "babel-loader": "^8.1.0",
+    "@babel/preset-env": "^7.29.17",
+    "babel-loader": "^9.2.1",
     "eslint": "^6.8.0",
     "eslint-config-airbnb": "^18.1.0",
     "eslint-plugin-import": "^2.20.1",
     "eslint-plugin-jsx-a11y": "^6.2.3",
     "eslint-plugin-react": "^7.19.0",
     "eslint-plugin-react-hooks": "^2.5.0",
-    "html-webpack-plugin": "^4.3.0",
+    "html-webpack-plugin": "^5.6.8",
     "nodemon": "^2.0.4",
-    "webpack": "^4.43.0",
-    "webpack-cli": "^3.3.11",
-    "webpack-dev-server": "^3.11.0"
+    "webpack": "^5.113.0",
+    "webpack-cli": "^5.1.4",
+    "webpack-dev-server": "^5.2.7"
   },
   "dependencies": {
     "@babel/node": "^7.8.7",
     "babel-eslint": "^10.1.0",
+    "regenerator-runtime": "^0.14.1",
     "ws": "^7.5.14"
   },
   "optionalDependencies": {
@@ -50,16 +54,11 @@
     "utf-8-validate": "^5.0.2"
   },
   "resolutions": {
-    "webpack-dev-server/ws": "^6.2.7",
-    "webpack-dev-server/sockjs": "0.3.24",
+    "webpack-dev-server/ws": "^8.23.0",
+    "eslint/cross-spawn": "^6.0.8",
     "**/sockjs/websocket-driver": "^0.8.3",
     "**/faye-websocket/websocket-driver": "^0.8.3",
     "**/@babel/traverse": "^7.23.2",
-    "**/cipher-base": "^1.0.5",
-    "**/cross-spawn": "^6.0.8",
-    "**/elliptic": "^6.6.1",
-    "**/pbkdf2": "^3.1.7",
-    "**/proxy-addr": "^2.0.8",
-    "**/sha.js": "^2.4.12"
+    "**/proxy-addr": "^2.0.8"
   }
 }

@@ -1,4 +1,4 @@
-import * as signals from '../common/signals';
+import * as signals from '../common/signals.js';
 
 /**
  * Communacation channe between local peer and remote peers
